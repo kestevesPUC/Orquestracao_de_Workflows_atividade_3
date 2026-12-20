@@ -1,0 +1,16 @@
+name: calango
+
+services:
+  worker:
+    build: .
+    image: calango-worker
+    command: prefect worker start --pool calango-pool --type process
+    environment:
+      PREFECT_API_URL: http://server:4200/api
+      AUDITORIA_DB: postgresql://prefect:prefect@postgres:5432/prefect
+    deploy:
+      replicas: 2
+    depends_on:
+      server:
+        condition: service_healthy
+    restart: unless-stopped
